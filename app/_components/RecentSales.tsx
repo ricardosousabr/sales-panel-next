@@ -4,6 +4,15 @@ interface Props {
   sales: RecentSaleDTO[];
 }
 
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export default function RecentSales({ sales }: Props) {
   return (
     <div className="bg-[#111111] border border-[#222222] rounded-xl p-[13px]">
@@ -19,7 +28,9 @@ export default function RecentSales({ sales }: Props) {
           >
             <div>
               <div className="font-semibold text-slate-100">{sale.buyer}</div>
-              <div className="text-[10px] text-slate-500">Unid. {sale.unitId}</div>
+              <div className="text-[10px] text-slate-500">
+                Unid. {sale.unitId} · {formatDate(sale.soldAt)}
+              </div>
             </div>
             <div className="text-[11px] font-bold text-green-500">
               R${(sale.price / 1000).toFixed(0)}k

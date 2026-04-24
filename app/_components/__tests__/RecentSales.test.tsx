@@ -21,8 +21,8 @@ describe('RecentSales', () => {
 
   it('renders each unit id', () => {
     render(<RecentSales sales={mockSales} />);
-    expect(screen.getByText('Unid. 10A')).toBeInTheDocument();
-    expect(screen.getByText('Unid. 9B')).toBeInTheDocument();
+    expect(screen.getByText(/Unid\. 10A/)).toBeInTheDocument();
+    expect(screen.getByText(/Unid\. 9B/)).toBeInTheDocument();
   });
 
   it('formats price as R$Xk', () => {

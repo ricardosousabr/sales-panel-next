@@ -73,10 +73,32 @@ describe('UnitDetails — unidade reservada', () => {
     expect(screen.getByRole('button', { name: /liberar unidade/i })).toBeInTheDocument();
   });
 
-  it('calls onRelease when "Liberar unidade" is clicked', () => {
+  it('does not call onRelease immediately when "Liberar unidade" is clicked', () => {
     render(<UnitDetails {...base} unit={reserved} />);
     fireEvent.click(screen.getByRole('button', { name: /liberar unidade/i }));
+    expect(base.onRelease).not.toHaveBeenCalled();
+  });
+
+  it('shows confirmation buttons after clicking "Liberar unidade"', () => {
+    render(<UnitDetails {...base} unit={reserved} />);
+    fireEvent.click(screen.getByRole('button', { name: /liberar unidade/i }));
+    expect(screen.getByRole('button', { name: /sim, liberar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /não/i })).toBeInTheDocument();
+  });
+
+  it('calls onRelease when "Sim, liberar" is confirmed', () => {
+    render(<UnitDetails {...base} unit={reserved} />);
+    fireEvent.click(screen.getByRole('button', { name: /liberar unidade/i }));
+    fireEvent.click(screen.getByRole('button', { name: /sim, liberar/i }));
     expect(base.onRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels confirmation when "Não" is clicked', () => {
+    render(<UnitDetails {...base} unit={reserved} />);
+    fireEvent.click(screen.getByRole('button', { name: /liberar unidade/i }));
+    fireEvent.click(screen.getByRole('button', { name: /não/i }));
+    expect(base.onRelease).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /liberar unidade/i })).toBeInTheDocument();
   });
 });
 
@@ -91,10 +113,32 @@ describe('UnitDetails — unidade vendida', () => {
     expect(screen.getByRole('button', { name: /cancelar venda/i })).toBeInTheDocument();
   });
 
-  it('calls onCancel when the cancel button is clicked', () => {
+  it('does not call onCancel immediately when "Cancelar venda" is clicked', () => {
     render(<UnitDetails {...base} unit={sold} />);
     fireEvent.click(screen.getByRole('button', { name: /cancelar venda/i }));
+    expect(base.onCancel).not.toHaveBeenCalled();
+  });
+
+  it('shows confirmation buttons after clicking "Cancelar venda"', () => {
+    render(<UnitDetails {...base} unit={sold} />);
+    fireEvent.click(screen.getByRole('button', { name: /cancelar venda/i }));
+    expect(screen.getByRole('button', { name: /sim, cancelar/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /não/i })).toBeInTheDocument();
+  });
+
+  it('calls onCancel when "Sim, cancelar" is confirmed', () => {
+    render(<UnitDetails {...base} unit={sold} />);
+    fireEvent.click(screen.getByRole('button', { name: /cancelar venda/i }));
+    fireEvent.click(screen.getByRole('button', { name: /sim, cancelar/i }));
     expect(base.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels confirmation when "Não" is clicked', () => {
+    render(<UnitDetails {...base} unit={sold} />);
+    fireEvent.click(screen.getByRole('button', { name: /cancelar venda/i }));
+    fireEvent.click(screen.getByRole('button', { name: /não/i }));
+    expect(base.onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /cancelar venda/i })).toBeInTheDocument();
   });
 
   it('shows "Aguarde..." and disables button when busy', () => {

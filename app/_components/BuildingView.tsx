@@ -22,9 +22,6 @@ export default function BuildingView({ unitsById, selected, onSelect, salesPct }
       <div className="flex flex-col gap-[7px]">
         {Array.from({ length: FLOORS }, (_, i) => FLOORS - i).map(floor => (
           <div key={floor} className="flex gap-[7px] items-center">
-            <div className="text-[10px] text-slate-500 w-6 text-right shrink-0 font-medium">
-              {floor}º
-            </div>
             {UNIT_NAMES.map(name => {
               const id = `${floor}${name}`;
               const unit = unitsById[id];
@@ -42,6 +39,9 @@ export default function BuildingView({ unitsById, selected, onSelect, salesPct }
                 />
               );
             })}
+            <div className="text-[10px] text-slate-500 w-6 text-left shrink-0 font-medium">
+              {floor}º
+            </div>
           </div>
         ))}
       </div>
@@ -93,7 +93,7 @@ function UnitButton({ unit, floor, name, isSelected, onClick }: UnitButtonProps)
         isSelected ? 'z-[2] scale-105' : 'z-0 hover:scale-105 hover:z-[1]',
       ].join(' ')}
     >
-      <span className="text-[8px] text-white/90 font-normal leading-none">{floor}º andar</span>
+      <span className="text-[8px] text-white/90 font-bold leading-none">{floor}º andar</span>
       <span className="text-[13px] text-white font-extrabold leading-none">{name}</span>
     </button>
   );

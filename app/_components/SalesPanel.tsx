@@ -23,18 +23,24 @@ export default function SalesPanel({ units, metrics, recentSales, initialError }
   const [isPending, startTransition] = useTransition();
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(initialError ?? null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [buyerName, setBuyerName] = useState('');
 
   const unitsById = Object.fromEntries(units.map(u => [u.id, u]));
   const selectedUnit = selected ? unitsById[selected] : null;
   const salesPct = Math.round((metrics.sold / (units.length || 40)) * 100);
 
-  function runAction(fn: () => Promise<UnitDTO>) {
+  function runAction(fn: () => Promise<UnitDTO>, successMsg?: string) {
     setError(null);
+    setSuccess(null);
     startTransition(async () => {
       try {
         await fn();
         router.refresh();
+        if (successMsg) {
+          setSuccess(successMsg);
+          setTimeout(() => setSuccess(null), 3000);
+        }
       } catch {
         setError('Erro ao processar ação.');
       }
@@ -44,6 +50,7 @@ export default function SalesPanel({ units, metrics, recentSales, initialError }
   function handleSelect(id: string) {
     setSelected(id);
     setBuyerName('');
+    setSuccess(null);
   }
 
   function handleSell() {
@@ -51,7 +58,7 @@ export default function SalesPanel({ units, metrics, recentSales, initialError }
     const id = selected;
     const name = buyerName.trim();
     setBuyerName('');
-    runAction(() => api.units.sell(id, name));
+    runAction(() => api.units.sell(id, name), 'Venda registrada com sucesso.');
   }
 
   return (
@@ -63,6 +70,13 @@ export default function SalesPanel({ units, metrics, recentSales, initialError }
           message={error}
           onRetry={() => { setError(null); router.refresh(); }}
         />
+      )}
+
+      {success && (
+        <div className="mb-3 px-4 py-2 bg-green-950 border border-green-700 rounded-lg text-green-400 text-sm flex items-center gap-2">
+          <span>✓</span>
+          <span>{success}</span>
+        </div>
       )}
 
       <div className="grid grid-cols-4 gap-2 mb-5">
@@ -91,8 +105,8 @@ export default function SalesPanel({ units, metrics, recentSales, initialError }
             buyerName={buyerName}
             onBuyerNameChange={setBuyerName}
             onSell={handleSell}
-            onRelease={() => { if (selected) runAction(() => api.units.release(selected)); }}
-            onCancel={() => { if (selected) runAction(() => api.units.cancel(selected)); }}
+            onRelease={() => { if (selected) runAction(() => api.units.release(selected), 'Unidade liberada com sucesso.'); }}
+            onCancel={() => { if (selected) runAction(() => api.units.cancel(selected), 'Venda cancelada com sucesso.'); }}
           />
           <RecentSales sales={recentSales} />
         </div>

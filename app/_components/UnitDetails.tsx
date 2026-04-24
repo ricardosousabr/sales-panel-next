@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { useState, useEffect, type ReactNode } from 'react';
 import type { UnitDTO } from '../_lib/api';
 import { STATUS_LABEL, BADGE_CLS } from '../_lib/constants';
 
@@ -21,6 +23,10 @@ export default function UnitDetails({
   onRelease,
   onCancel,
 }: Props) {
+  const [confirmPending, setConfirmPending] = useState<'release' | 'cancel' | null>(null);
+
+  useEffect(() => { setConfirmPending(null); }, [unit?.id]);
+
   return (
     <div className="bg-[#111111] border border-[#222222] rounded-xl p-[13px]">
       <div className="text-[13px] font-semibold mb-[9px] text-slate-100">Detalhes da unidade</div>
@@ -63,23 +69,61 @@ export default function UnitDetails({
                 </button>
               </>
             )}
+
             {unit.status === 'RESERVED' && (
-              <button
-                onClick={onRelease}
-                disabled={busy}
-                className="w-full py-2 bg-transparent text-red-300 border border-red-500 rounded-lg text-[13px] cursor-pointer font-medium hover:bg-red-950 transition-colors disabled:opacity-40"
-              >
-                Liberar unidade
-              </button>
+              confirmPending === 'release' ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setConfirmPending(null); onRelease(); }}
+                    disabled={busy}
+                    className="flex-1 py-2 bg-red-900 text-red-200 border border-red-700 rounded-lg text-[13px] font-semibold cursor-pointer disabled:opacity-40"
+                  >
+                    Sim, liberar
+                  </button>
+                  <button
+                    onClick={() => setConfirmPending(null)}
+                    className="flex-1 py-2 bg-transparent text-slate-400 border border-[#333] rounded-lg text-[13px] cursor-pointer"
+                  >
+                    Não
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmPending('release')}
+                  disabled={busy}
+                  className="w-full py-2 bg-transparent text-red-300 border border-red-500 rounded-lg text-[13px] cursor-pointer font-medium hover:bg-red-950 transition-colors disabled:opacity-40"
+                >
+                  Liberar unidade
+                </button>
+              )
             )}
+
             {unit.status === 'SOLD' && (
-              <button
-                onClick={onCancel}
-                disabled={busy}
-                className="w-full py-[9px] border-0 bg-slate-600 rounded-lg text-[13px] font-semibold cursor-pointer text-white disabled:opacity-40"
-              >
-                {busy ? 'Aguarde...' : 'Cancelar venda'}
-              </button>
+              confirmPending === 'cancel' ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => { setConfirmPending(null); onCancel(); }}
+                    disabled={busy}
+                    className="flex-1 py-[9px] bg-slate-700 rounded-lg text-[13px] font-semibold cursor-pointer text-white disabled:opacity-40"
+                  >
+                    Sim, cancelar
+                  </button>
+                  <button
+                    onClick={() => setConfirmPending(null)}
+                    className="flex-1 py-[9px] bg-transparent text-slate-400 border border-[#333] rounded-lg text-[13px] cursor-pointer"
+                  >
+                    Não
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setConfirmPending('cancel')}
+                  disabled={busy}
+                  className="w-full py-[9px] border-0 bg-slate-600 rounded-lg text-[13px] font-semibold cursor-pointer text-white disabled:opacity-40"
+                >
+                  {busy ? 'Aguarde...' : 'Cancelar venda'}
+                </button>
+              )
             )}
           </div>
         </>
